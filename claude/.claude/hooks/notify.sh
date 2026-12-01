@@ -3,6 +3,11 @@
 # 標準入力のフック JSON から message と cwd を取り、どのリポジトリのセッションかをタイトルに出す。
 # クリックすると Ghostty を前面に出し、Herdr の中なら通知元のペインに移る。
 input=$(cat)
+# 判断や入力が要るとき（許可の確認・質問のダイアログ）だけ知らせる。
+# 返事のあとの入力待ち（idle_prompt）とログイン完了（auth_success）は知らせない。
+case "$(printf '%s' "$input" | jq -r '.notification_type // empty')" in
+  idle_prompt | auth_success) exit 0 ;;
+esac
 message=$(printf '%s' "$input" | jq -r '.message // "入力を待っています"')
 project=$(basename "$(printf '%s' "$input" | jq -r '.cwd // empty')")
 title="Claude Code${project:+ — $project}"
