@@ -50,3 +50,10 @@ open_notification_target = "prefix+shift+o"
 # prefix+e/E synchronized panes do not have a Herdr equivalent. Move scrollback
 # edit off prefix+e so the old sync key does not trigger an unrelated action.
 edit_scrollback = "prefix+shift+e"
+
+# 判断を求められるときだけ知らせる。Herdr の音・通知は止め、通知は boss（herdr-chief-of-staff）のフックに一本化する。
+[ui.sound]
+enabled = false
+
+[ui.toast]
+delivery = "off"
