@@ -20,13 +20,14 @@
 #   rust    rustup で Rust
 #   tmux    TPM と tmux のプラグイン
 #   nvim    neovim のプラグイン (lazy-lock.json の版で)
+#   exclude 検索とバックアップから外すディレクトリ (exclusions.sh)
 #
 # 次の手順は既定では実行しない。--only で名前を指定したときだけ実行する:
 #   macos   macOS の設定 (macos.sh。defaults write で今の設定を上書きする)
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-ALL_STEPS="clt brew bundle stow local node rust tmux nvim"
+ALL_STEPS="clt brew bundle stow local node rust tmux nvim exclude"
 # 明示的に --only で指定したときだけ実行する手順
 OPTIONAL_STEPS="macos"
 
@@ -366,6 +367,17 @@ step_nvim() {
     return 0
   fi
   run nvim --headless "+Lazy! restore" +qa
+}
+
+step_exclude() {
+  log "検索とバックアップから外すディレクトリ (exclusions.sh)"
+  local args=""
+  [ "$DRY_RUN" -eq 1 ] && args="--dry-run"
+  # shellcheck disable=SC2086  # args は空か --dry-run
+  if ! /bin/bash "$DOTFILES_DIR/exclusions.sh" $args; then
+    warn "exclusions.sh で失敗したものがある"
+    FAILED="$FAILED exclude"
+  fi
 }
 
 step_macos() {

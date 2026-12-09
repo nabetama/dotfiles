@@ -30,6 +30,7 @@ clone する場所はどこでもよい (設定はリンク先から読むので
 | `rust` | rustup |
 | `tmux` | TPM と `.tmux.conf` の `@plugin` |
 | `nvim` | lazy.nvim のプラグイン (初回だけ。`lazy-lock.json` の版で) |
+| `exclude` | 検索とバックアップから外すディレクトリ (`exclusions.sh`) |
 
 一部だけ実行するには `./setup.sh --only stow,local` のようにする。
 
@@ -75,6 +76,27 @@ stow -D -t ~ zsh   # 外す
   仕事用のツールの初期化、社内の証明書、マシン固有の PATH など
 - `~/.gitconfig.local` — git。`~/.gitconfig` の最後で include するので、ここに書いた値が勝つ。
   仕事用のリポジトリでメールアドレスを変える `includeIf` など
+
+## 検索とバックアップから外すディレクトリ
+
+キャッシュやツールの作業ディレクトリを Time Machine・Spotlight・Raycast の対象から外す。
+対象の一覧は `exclusions.sh` の 1 か所にまとめている。
+
+- **Time Machine**: `tmutil addexclusion` で拡張属性を付ける。ディレクトリを消して作り直すと属性が消えるので、そのときは `./setup.sh --only exclude` をもう一度実行する
+- **Spotlight**: ホーム直下のドットで始まるディレクトリと `~/Library/Caches` はもともと対象外。それ以外の `~/Library/...` は `.metadata_never_index` が効かないため、手動で設定する
+- **Raycast**: `~/.rayignore` の区画を更新する (区画の外の行は残す)。`.rayignore` は Raycast v2 から有効で、v1 は Spotlight の索引を使う
+
+無いディレクトリは作らずに飛ばすので、あとからできたときは `./setup.sh --only exclude` をもう一度実行する。
+今の状態を確かめるときは `./exclusions.sh --check`。
+
+手で行うこと:
+
+- システム設定 → Spotlight → 検索のプライバシー に、次のフォルダーを足す:
+  - `~/Library/pnpm`
+  - `~/Library/Application Support/Claude`
+  - `~/Library/Application Support/Codex`
+  - `~/Library/Application Support/Cursor`
+  - `~/Library/Application Support/Antigravity`
 
 ## Brewfile
 
